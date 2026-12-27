@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="azure">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Azure Music Pro — A calm, feature-rich web music studio with 50 playable tracks, live synced karaoke lyrics, Web Audio visualizer, 5-band equalizer, ambient sound mixer, playlists, and deep-work focus timer.">
+  <title>Azure Music Pro — Personal Audio Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to music library</a>
+  <div class="ambient-canvas" id="ambient-bg" aria-hidden="true"></div>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Hidden HTML5 Audio Engine -->
+  <audio id="audio-engine" preload="metadata"></audio>
+
+  <!-- First-Launch Welcome Splash -->
+  <div id="intro-gate" class="intro-gate" role="region" aria-label="Welcome to Azure Music Pro">
+    <div style="max-width: 440px;">
+      <div class="brand-mark" style="width: 4.75rem; height: 4.75rem; margin: 0 auto 1.25rem; border-radius: 1.4rem;">
+        <span class="material-icons-round" style="font-size: 2.6rem;">graphic_eq</span>
+      </div>
+      <h1 style="margin: 0 0 0.4rem; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: 0.14em; background: linear-gradient(90deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; background-clip: text; color: transparent;">AZURE</h1>
+      <p style="margin: 0 0 1.25rem; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary);">Music Pro &bull; Personal Audio Studio</p>
+      <p style="margin: 0 0 1.75rem; font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary);">
+        50 playable tracks, real-time synced karaoke lyrics, live audio visualizer, 5-band equalizer, ambient rain &amp; vinyl mixer, playlists, and deep-work focus tools.
+      </p>
+      <button type="button" id="enter-app-btn" class="pill-btn pill-btn-primary" style="padding: 0.85rem 2.2rem; font-size: 0.95rem; border-radius: 0.9rem;">
+        <span class="material-icons-round">play_arrow</span>
+        <span>Enter Studio</span>
+      </button>
+      <p style="margin: 1.25rem 0 0; font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted);">Azure Music Pro v2.0 &bull; by AK Akash</p>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell panel-open" id="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+      <div class="brand-header">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="material-icons-round">graphic_eq</span>
+        </div>
+        <div>
+          <p class="brand-title">AZURE</p>
+          <p class="brand-sub">Music Pro v2.0</p>
+        </div>
+        <button type="button" class="icon-btn-sm" id="close-sidebar-btn" aria-label="Close navigation menu" style="margin-left: auto; display: none;">
+          <span class="material-icons-round" style="font-size: 1.1rem;">close</span>
+        </button>
+      </div>
+
+      <nav class="nav-section" aria-label="Primary">
+        <p class="nav-label">Discover</p>
+        <button type="button" class="nav-btn" data-view="library" aria-current="page">
+          <span class="material-icons-round">library_music</span>
+          <span>Music Library</span>
+          <span class="nav-count" id="count-library">50</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="favorites">
+          <span class="material-icons-round">favorite</span>
+          <span>Favorites</span>
+          <span class="nav-count" id="count-favorites">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="recent">
+          <span class="material-icons-round">history</span>
+          <span>Recently Played</span>
+          <span class="nav-count" id="count-recent">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="stats">
+          <span class="material-icons-round">insights</span>
+          <span>Listening Stats</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="about">
+          <span class="material-icons-round">verified</span>
+          <span>About &amp; Credits</span>
+        </button>
+      </nav>
+
+      <div class="nav-section" style="padding-top: 0.25rem;">
+        <div class="playlist-header-row">
+          <p class="nav-label" style="margin: 0;">Playlists</p>
+          <button type="button" class="icon-btn-sm" id="new-playlist-btn" aria-label="Create new playlist" title="Create playlist">
+            <span class="material-icons-round" style="font-size: 1.1rem;">add</span>
+          </button>
+        </div>
+        <div class="sidebar-playlists" id="sidebar-playlists"></div>
+      </div>
+
+      <div class="nav-section" style="padding-top: 0.25rem;">
+        <p class="nav-label">Accent Theme</p>
+        <div class="theme-swatches" role="group" aria-label="Choose accent theme">
+          <button type="button" class="theme-swatch" data-theme-pick="azure" aria-label="Azure theme" aria-pressed="true" style="background: linear-gradient(135deg, #38bdf8, #818cf8);"></button>
+          <button type="button" class="theme-swatch" data-theme-pick="aurora" aria-label="Aurora theme" aria-pressed="false" style="background: linear-gradient(135deg, #34d399, #22d3ee);"></button>
+          <button type="button" class="theme-swatch" data-theme-pick="sunset" aria-label="Sunset theme" aria-pressed="false" style="background: linear-gradient(135deg, #fb923c, #f43f5e);"></button>
+          <button type="button" class="theme-swatch" data-theme-pick="amethyst" aria-label="Amethyst theme" aria-pressed="false" style="background: linear-gradient(135deg, #c084fc, #ec4899);"></button>
+          <button type="button" class="theme-swatch" data-theme-pick="rose" aria-label="Rose theme" aria-pressed="false" style="background: linear-gradient(135deg, #fb7185, #fbbf24);"></button>
+          <button type="button" class="theme-swatch" data-theme-pick="midnight" aria-label="Midnight theme" aria-pressed="false" style="background: linear-gradient(135deg, #93c5fd, #a5b4fc);"></button>
+        </div>
+      </div>
+
+      <div class="sidebar-mini-player">
+        <div class="sidebar-mini-card">
+          <div class="track-art" id="mini-art" style="width: 2.35rem; height: 2.35rem; background: linear-gradient(135deg, #1e293b, #334155);">
+            <span class="material-icons-round" style="font-size: 1.15rem;">album</span>
+          </div>
+          <div class="track-meta">
+            <p class="track-title" id="mini-title" style="font-size: 0.78rem;">Ready to Play</p>
+            <p class="track-artist" id="mini-artist" style="font-size: 0.68rem;">Select any of 50 tracks</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Main Content -->
+    <main class="main-content" id="main-content">
+      <header class="topbar">
+        <button type="button" class="pill-btn mobile-menu-btn" id="open-sidebar-btn" aria-label="Open navigation menu">
+          <span class="material-icons-round">menu</span>
+        </button>
+
+        <div class="search-wrap">
+          <label for="search-input" class="visually-hidden">Search songs, artists, albums, or genres</label>
+          <span class="material-icons-round" aria-hidden="true">search</span>
+          <input type="search" id="search-input" class="search-input" placeholder="Search 50 songs, artists, genres..." autocomplete="off">
+          <span class="search-kbd" aria-hidden="true">/</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="pill-btn" id="open-zen-btn" title="Full-Screen Focus Mode (F)">
+            <span class="material-icons-round" style="font-size: 1.05rem;">fullscreen</span>
+            <span>Zen Mode</span>
+          </button>
+          <button type="button" class="pill-btn" id="open-shortcuts-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            <span class="material-icons-round" style="font-size: 1.05rem;">keyboard</span>
+          </button>
+          <button type="button" class="pill-btn active" id="toggle-panel-btn" aria-pressed="true" aria-label="Toggle studio panel">
+            <span class="material-icons-round" style="font-size: 1.05rem;">view_sidebar</span>
+            <span>Studio</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <section id="view-library">
+        <div class="hero-banner">
+          <div style="position: relative; z-index: 1;">
+            <span class="hero-eyebrow">
+              <span class="material-icons-round" style="font-size: 0.95rem;">auto_awesome</span>
+              <span>Curated Audio Sanctuary</span>
+            </span>
+            <h1 class="hero-title" id="main-heading" tabindex="-1">Azure Music Studio</h1>
+            <p class="hero-desc">
+              Stream 50 verified tracks combining your classic favorites with fresh Creative Commons chill, ambient, synthwave, and acoustic releases. Enjoy live synced lyrics, studio EQ, and layered ambient focus sounds.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="pill-btn pill-btn-primary" id="hero-play-btn">
+                <span class="material-icons-round">play_arrow</span>
+                <span>Play Library</span>
+              </button>
+              <button type="button" class="pill-btn" id="hero-shuffle-btn">
+                <span class="material-icons-round">shuffle</span>
+                <span>Shuffle All</span>
+              </button>
+              <button type="button" class="pill-btn" id="hero-lyrics-btn">
+                <span class="material-icons-round">lyrics</span>
+                <span>Synced Lyrics</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-viz-wrap">
+            <canvas id="visualizer-canvas" class="hero-canvas" width="320" height="112" aria-label="Live audio visualizer"></canvas>
+            <div class="viz-mode-row" role="group" aria-label="Visualizer style">
+              <button type="button" class="viz-chip" data-viz="bars" aria-pressed="true">Bars</button>
+              <button type="button" class="viz-chip" data-viz="wave" aria-pressed="false">Wave</button>
+              <button type="button" class="viz-chip" data-viz="orb" aria-pressed="false">Orb</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="chip-scroll" id="genre-chips" role="group" aria-label="Filter by genre"></div>
+          <div class="toolbar-right">
+            <label for="sort-select" class="visually-hidden">Sort songs</label>
+            <select id="sort-select" class="styled-select">
+              <option value="default">Sort: Featured</option>
+              <option value="title">Title A–Z</option>
+              <option value="artist">Artist A–Z</option>
+              <option value="plays">Most Played</option>
+              <option value="duration">Duration</option>
+              <option value="cc">Free CC Tracks First</option>
+            </select>
+            <button type="button" class="icon-btn-sm" id="layout-toggle-btn" aria-label="Toggle grid or list view" title="Switch Grid/List view">
+              <span class="material-icons-round" id="layout-toggle-icon" style="font-size: 1.1rem;">view_list</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="tracks-summary" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem;">Showing 50 tracks</div>
+        <div id="songs-container" class="songs-grid"></div>
+      </section>
+
+      <!-- Playlist / Favorites / Recent Shared View -->
+      <section id="view-collection" hidden>
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+          <div>
+            <p class="hero-eyebrow" id="collection-eyebrow" style="margin-bottom: 0.25rem;">Collection</p>
+            <h2 id="collection-title" style="margin: 0 0 0.25rem; font-size: 1.65rem; font-weight: 800;">Favorites</h2>
+            <p id="collection-desc" style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);"></p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="pill-btn pill-btn-primary" id="collection-play-btn">
+              <span class="material-icons-round">play_arrow</span>
+              <span>Play All</span>
+            </button>
+            <button type="button" class="pill-btn" id="collection-rename-btn" hidden>
+              <span class="material-icons-round">edit</span>
+              <span>Rename</span>
+            </button>
+            <button type="button" class="pill-btn" id="collection-delete-btn" hidden style="color: var(--danger);">
+              <span class="material-icons-round">delete</span>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+        <div id="collection-container" class="songs-grid"></div>
+      </section>
+
+      <!-- Listening Stats View -->
+      <section id="view-stats" hidden>
+        <h2 style="margin: 0 0 0.3rem; font-size: 1.65rem; font-weight: 800;">Listening Stats &amp; Data</h2>
+        <p style="margin: 0 0 1.25rem; font-size: 0.875rem; color: var(--text-secondary);">Tracked privately in your browser via localStorage. Export anytime to back up your playlists, favorites, and custom lyrics.</p>
+        <div class="stats-grid">
+          <div class="stat-card"><p class="stat-label">Library Tracks</p><p class="stat-value" id="stat-total-tracks">50</p></div>
+          <div class="stat-card"><p class="stat-label">Total Plays</p><p class="stat-value" id="stat-total-plays">0</p></div>
+          <div class="stat-card"><p class="stat-label">Listening Time</p><p class="stat-value" id="stat-listen-time">0m</p></div>
+          <div class="stat-card"><p class="stat-label">Favorites</p><p class="stat-value" id="stat-favorites">0</p></div>
+          <div class="stat-card"><p class="stat-label">Playlists</p><p class="stat-value" id="stat-playlists">0</p></div>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+          <button type="button" class="pill-btn pill-btn-primary" id="export-data-btn">
+            <span class="material-icons-round">download</span>
+            <span>Export Backup JSON</span>
+          </button>
+          <label class="pill-btn" style="cursor: pointer;">
+            <span class="material-icons-round">upload</span>
+            <span>Import Backup JSON</span>
+            <input type="file" id="import-data-input" accept="application/json" hidden>
+          </label>
+          <button type="button" class="pill-btn" id="verify-all-btn">
+            <span class="material-icons-round">fact_check</span>
+            <span>Run Playback Self-Check</span>
+          </button>
+        </div>
+        <div id="verify-report" style="margin-bottom: 1.25rem;" hidden></div>
+        <h3 style="margin: 0 0 0.75rem; font-size: 1rem;">Most Played Tracks</h3>
+        <div id="top-tracks-container" class="songs-list"></div>
+      </section>
+
+      <!-- About & Credits View -->
+      <section id="view-about" hidden>
+        <div style="max-width: 780px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.65rem;">
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div class="brand-mark" style="width: 3.5rem; height: 3.5rem; border-radius: 1rem;">
+              <span class="material-icons-round" style="font-size: 2rem;">waves</span>
+            </div>
+            <div>
+              <h2 style="margin: 0; font-size: 1.4rem;">Azure Music Pro v2.0</h2>
+              <p style="margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--accent);">Enhanced Personal Audio Experience &bull; by AK Akash</p>
+            </div>
+          </div>
+          <p style="font-size: 0.9rem; line-height: 1.65; color: var(--text-secondary);">
+            Built as an upgraded edition of Azure with zero build dependencies so it runs cleanly on GitHub Pages and offline. Features include live synced karaoke lyrics via LRCLIB, custom <code>.lrc</code> import, a 3-mode Web Audio visualizer, 5-band graphic equalizer with presets, procedural ambient sound mixer, A-B loop, playback speed, true shuffle, playlists, up-next queue, Pomodoro deep-work timer, sleep fade timer, listening stats, and Media Session lock-screen controls.
+          </p>
+          <blockquote style="margin: 1rem 0 1.25rem; padding: 0.35rem 1rem; border-left: 3px solid var(--accent); color: var(--text-secondary); font-style: italic; font-size: 0.9rem;">
+            "Design is not just what it looks like and feels like. Design is how it works."
+          </blockquote>
+          <h3 style="margin: 1.25rem 0 0.65rem; font-size: 0.95rem;">Open-License &amp; Creative Commons Credits</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0 0 0.75rem;">
+            The 24 new tracks added to expand the library to 50 songs are legally free Creative Commons tracks sourced from <strong>Incompetech (Kevin MacLeod, CC BY 4.0)</strong> and <strong>Openverse / Jamendo</strong>.
+          </p>
+          <div class="credits-list" id="credits-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Studio Side Panel (Lyrics / Queue / EQ / Ambient) -->
+    <aside class="right-panel" id="right-panel" aria-label="Studio panel">
+      <div class="panel-tabs" role="tablist" aria-label="Studio tools">
+        <button type="button" class="panel-tab" role="tab" id="tab-lyrics" data-panel="lyrics" aria-selected="true">
+          <span class="material-icons-round" style="font-size: 1rem;">lyrics</span>
+          <span>Lyrics</span>
+        </button>
+        <button type="button" class="panel-tab" role="tab" id="tab-queue" data-panel="queue" aria-selected="false">
+          <span class="material-icons-round" style="font-size: 1rem;">queue_music</span>
+          <span>Queue</span>
+        </button>
+        <button type="button" class="panel-tab" role="tab" id="tab-eq" data-panel="eq" aria-selected="false">
+          <span class="material-icons-round" style="font-size: 1rem;">equalizer</span>
+          <span>EQ</span>
+        </button>
+        <button type="button" class="panel-tab" role="tab" id="tab-focus" data-panel="focus" aria-selected="false">
+          <span class="material-icons-round" style="font-size: 1rem;">spa</span>
+          <span>Focus</span>
+        </button>
+      </div>
+
+      <!-- Lyrics Panel -->
+      <div class="panel-body" id="panel-lyrics" role="tabpanel" aria-labelledby="tab-lyrics">
+        <div class="panel-header-actions">
+          <span id="lyrics-status" style="font-size: 0.72rem; color: var(--text-muted);">Synced via LRCLIB</span>
+          <div style="display: flex; gap: 0.25rem;">
+            <button type="button" class="icon-btn-sm" id="lyrics-smaller-btn" aria-label="Smaller lyrics text" title="Smaller text">
+              <span class="material-icons-round" style="font-size: 0.95rem;">text_decrease</span>
+            </button>
+            <button type="button" class="icon-btn-sm" id="lyrics-larger-btn" aria-label="Larger lyrics text" title="Larger text">
+              <span class="material-icons-round" style="font-size: 0.95rem;">text_increase</span>
+            </button>
+            <button type="button" class="icon-btn-sm" id="lyrics-offset-minus" aria-label="Shift lyrics 1 second earlier" title="Sync -1s">
+              <span class="material-icons-round" style="font-size: 0.95rem;">remove</span>
+            </button>
+            <button type="button" class="icon-btn-sm" id="lyrics-offset-plus" aria-label="Shift lyrics 1 second later" title="Sync +1s">
+              <span class="material-icons-round" style="font-size: 0.95rem;">add</span>
+            </button>
+            <button type="button" class="icon-btn-sm" id="lyrics-edit-btn" aria-label="Import or edit lyrics" title="Paste custom LRC lyrics">
+              <span class="material-icons-round" style="font-size: 0.95rem;">edit_note</span>
+            </button>
+            <button type="button" class="icon-btn-sm" id="lyrics-copy-btn" aria-label="Copy lyrics" title="Copy lyrics">
+              <span class="material-icons-round" style="font-size: 0.95rem;">content_copy</span>
+            </button>
+          </div>
+        </div>
+        <div id="lyrics-offset-label" style="font-size: 0.68rem; color: var(--accent); margin-bottom: 0.45rem;" hidden></div>
+        <div id="lyrics-content" class="lyrics-container">
+          <div class="empty-state" style="padding: 2rem 1rem;">
+            <span class="material-icons-round" style="font-size: 2.2rem; color: var(--text-muted);">lyrics</span>
+            <p style="margin: 0.5rem 0 0; font-size: 0.85rem;">Play any song to fetch real-time synced karaoke lyrics automatically.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queue Panel -->
+      <div class="panel-body" id="panel-queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <div class="panel-header-actions">
+          <span style="font-size: 0.78rem; font-weight: 700;">Up Next (<span id="queue-count">0</span>)</span>
+          <button type="button" class="pill-btn" id="clear-queue-btn" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;">Clear Queue</button>
+        </div>
+        <div id="queue-list"></div>
+      </div>
+
+      <!-- Equalizer & Audio Tuning Panel -->
+      <div class="panel-body" id="panel-eq" role="tabpanel" aria-labelledby="tab-eq" hidden>
+        <div class="panel-header-actions">
+          <span style="font-size: 0.8rem; font-weight: 700;">5-Band Equalizer</span>
+          <button type="button" class="pill-btn" id="eq-reset-btn" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;">Reset</button>
+        </div>
+        <div class="eq-grid" id="eq-bands">
+          <div class="eq-band"><span class="eq-val" id="eq-val-0">0dB</span><input type="range" class="azure-range eq-slider-vertical" min="-12" max="12" step="1" value="0" data-band="0" aria-label="60 Hz Bass"><label>60Hz</label></div>
+          <div class="eq-band"><span class="eq-val" id="eq-val-1">0dB</span><input type="range" class="azure-range eq-slider-vertical" min="-12" max="12" step="1" value="0" data-band="1" aria-label="230 Hz Low-Mid"><label>230Hz</label></div>
+          <div class="eq-band"><span class="eq-val" id="eq-val-2">0dB</span><input type="range" class="azure-range eq-slider-vertical" min="-12" max="12" step="1" value="0" data-band="2" aria-label="910 Hz Mid"><label>910Hz</label></div>
+          <div class="eq-band"><span class="eq-val" id="eq-val-3">0dB</span><input type="range" class="azure-range eq-slider-vertical" min="-12" max="12" step="1" value="0" data-band="3" aria-label="3.6 kHz High-Mid"><label>3.6k</label></div>
+          <div class="eq-band"><span class="eq-val" id="eq-val-4">0dB</span><input type="range" class="azure-range eq-slider-vertical" min="-12" max="12" step="1" value="0" data-band="4" aria-label="14 kHz Treble"><label>14k</label></div>
+        </div>
+        <p style="font-size: 0.72rem; color: var(--text-muted); margin: 0 0 0.45rem;">Presets</p>
+        <div class="preset-grid">
+          <button type="button" class="pill-btn" data-eq-preset="flat" style="justify-content: center; padding: 0.4rem;">Flat</button>
+          <button type="button" class="pill-btn" data-eq-preset="bass" style="justify-content: center; padding: 0.4rem;">Bass</button>
+          <button type="button" class="pill-btn" data-eq-preset="vocal" style="justify-content: center; padding: 0.4rem;">Vocal</button>
+          <button type="button" class="pill-btn" data-eq-preset="chill" style="justify-content: center; padding: 0.4rem;">Lo-Fi</button>
+          <button type="button" class="pill-btn" data-eq-preset="edm" style="justify-content: center; padding: 0.4rem;">Electronic</button>
+          <button type="button" class="pill-btn" data-eq-preset="night" style="justify-content: center; padding: 0.4rem;">Night</button>
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-card-top">
+            <label for="speed-slider" class="ambient-card-title"><span class="material-icons-round" style="font-size: 1rem;">speed</span>Playback Speed</label>
+            <span id="speed-label" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent);">1.00x</span>
+          </div>
+          <input type="range" id="speed-slider" class="azure-range" min="0.5" max="2" step="0.05" value="1">
+          <div style="display: flex; gap: 0.35rem;">
+            <button type="button" class="viz-chip" data-speed="0.8">0.8x</button>
+            <button type="button" class="viz-chip" data-speed="1">1.0x</button>
+            <button type="button" class="viz-chip" data-speed="1.25">1.25x</button>
+            <button type="button" class="viz-chip" data-speed="1.5">1.5x</button>
+          </div>
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-card-top">
+            <span class="ambient-card-title"><span class="material-icons-round" style="font-size: 1rem;">repeat</span>A–B Loop Section</span>
+            <span id="ab-status" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);">Off</span>
+          </div>
+          <div style="display: flex; gap: 0.4rem;">
+            <button type="button" class="pill-btn" id="ab-set-a" style="flex: 1; justify-content: center; padding: 0.35rem;">Set A</button>
+            <button type="button" class="pill-btn" id="ab-set-b" style="flex: 1; justify-content: center; padding: 0.35rem;">Set B</button>
+            <button type="button" class="pill-btn" id="ab-clear" style="justify-content: center; padding: 0.35rem;">Clear</button>
+          </div>
+        </div>
+        <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.45; margin-top: 0.5rem;">
+          Note: Web Audio EQ &amp; visualizer require serving over HTTP (e.g. GitHub Pages or localhost).
+        </p>
+      </div>
+
+      <!-- Focus & Ambient Sound Mixer Panel -->
+      <div class="panel-body" id="panel-focus" role="tabpanel" aria-labelledby="tab-focus" hidden>
+        <div class="pomo-box">
+          <p id="pomo-phase" style="margin: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary);">Deep Work Pomodoro</p>
+          <p class="pomo-time" id="pomo-time">25:00</p>
+          <div style="display: flex; gap: 0.45rem; justify-content: center;">
+            <button type="button" class="pill-btn pill-btn-primary" id="pomo-start-btn" style="padding: 0.4rem 0.9rem;">Start</button>
+            <button type="button" class="pill-btn" id="pomo-reset-btn" style="padding: 0.4rem 0.8rem;">Reset</button>
+            <button type="button" class="pill-btn" id="pomo-mode-btn" style="padding: 0.4rem 0.8rem;">Break</button>
+          </div>
+        </div>
+
+        <p style="font-size: 0.78rem; font-weight: 700; margin: 0 0 0.6rem;">Ambient Sound Mixer</p>
+        <p style="font-size: 0.72rem; color: var(--text-muted); margin: 0 0 0.75rem;">Layer generated focus textures under your music — zero extra downloads.</p>
+
+        <div class="ambient-card">
+          <div class="ambient-card-top">
+            <label for="amb-rain" class="ambient-card-title"><span class="material-icons-round" style="font-size: 1rem;">water_drop</span>Soft Rain</label>
+            <span id="amb-rain-val" style="font-family: var(--font-mono); font-size: 0.72rem;">0%</span>
+          </div>
+          <input type="range" id="amb-rain" class="azure-range" min="0" max="100" value="0" data-ambient="rain">
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-card-top">
+            <label for="amb-brown" class="ambient-card-title"><span class="material-icons-round" style="font-size: 1rem;">graphic_eq</span>Warm Brown Noise</label>
+            <span id="amb-brown-val" style="font-family: var(--font-mono); font-size: 0.72rem;">0%</span>
+          </div>
+          <input type="range" id="amb-brown" class="azure-range" min="0" max="100" value="0" data-ambient="brown">
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-card-top">
+            <label for="amb-waves" class="ambient-card-title"><span class="material-icons-round" style="font-size: 1rem;">waves</span>Ocean Breeze</label>
+            <span id="amb-waves-val" style="font-family: var(--font-mono); font-size: 0.72rem;">0%</span>
+          </div>
+          <input type="range" id="amb-waves" class="azure-range" min="0" max="100" value="0" data-ambient="waves">
+        </div>
+
+        <div class="ambient-card">
+          <div class="ambient-card-top">
+            <label for="amb-vinyl" class="ambient-card-title"><span class="material-icons-round" style="font-size: 1rem;">album</span>Vinyl Warmth</label>
+            <span id="amb-vinyl-val" style="font-family: var(--font-mono); font-size: 0.72rem;">0%</span>
+          </div>
+          <input type="range" id="amb-vinyl" class="azure-range" min="0" max="100" value="0" data-ambient="vinyl">
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Transport & Player Bar -->
+    <footer class="player-bar" aria-label="Audio playback controls">
+      <div class="player-now">
+        <div class="player-art" id="footer-art" style="background: linear-gradient(135deg, #1e293b, #334155);">
+          <span class="material-icons-round" id="footer-art-icon" style="font-size: 1.5rem;">music_note</span>
+        </div>
+        <div class="track-meta">
+          <p class="track-title" id="footer-title">No Song Playing</p>
+          <p class="track-artist" id="footer-artist">Pick a track to begin</p>
+        </div>
+        <button type="button" class="action-icon-btn" id="footer-fav-btn" aria-label="Toggle favorite for current track" title="Favorite (H)">
+          <span class="material-icons-round" id="footer-fav-icon">favorite_border</span>
+        </button>
+        <button type="button" class="action-icon-btn" id="footer-info-btn" aria-label="Track info and license credits" title="Track info & credits">
+          <span class="material-icons-round">info</span>
+        </button>
+      </div>
+
+      <div class="player-controls-center">
+        <div class="transport-row">
+          <button type="button" class="ctrl-btn" id="shuffle-btn" aria-pressed="false" aria-label="Shuffle playlist" title="Shuffle (S)">
+            <span class="material-icons-round">shuffle</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="prev-btn" aria-label="Previous track" title="Previous (Shift+Left)">
+            <span class="material-icons-round" style="font-size: 1.65rem;">skip_previous</span>
+          </button>
+          <button type="button" class="play-master-btn" id="play-btn" aria-label="Play">
+            <span class="material-icons-round" id="play-icon" style="font-size: 1.85rem;">play_arrow</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="next-btn" aria-label="Next track" title="Next (Shift+Right)">
+            <span class="material-icons-round" style="font-size: 1.65rem;">skip_next</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="repeat-btn" aria-label="Repeat mode: off" title="Repeat (R)">
+            <span class="material-icons-round" id="repeat-icon">repeat</span>
+          </button>
+        </div>
+        <div class="seek-row">
+          <span id="time-current">0:00</span>
+          <label for="seek-slider" class="visually-hidden">Seek position</label>
+          <input type="range" id="seek-slider" class="azure-range" min="0" max="100" step="0.1" value="0">
+          <span id="time-duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <button type="button" class="pill-btn" id="sleep-timer-btn" popovertarget="sleep-popover" style="padding: 0.35rem 0.65rem; font-size: 0.74rem;" title="Sleep timer">
+          <span class="material-icons-round" id="sleep-icon" style="font-size: 1rem;">bedtime</span>
+          <span id="sleep-label">Off</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" id="quick-lyrics-btn" aria-label="Open synced lyrics" title="Lyrics (L)">
+          <span class="material-icons-round">lyrics</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" id="quick-queue-btn" aria-label="Open queue" title="Queue (Q)">
+          <span class="material-icons-round">queue_music</span>
+        </button>
+
+        <div class="volume-group">
+          <button type="button" class="ctrl-btn" id="mute-btn" aria-label="Mute or unmute" title="Mute (M)">
+            <span class="material-icons-round" id="mute-icon">volume_up</span>
+          </button>
+          <label for="volume-slider" class="visually-hidden">Volume</label>
+          <input type="range" id="volume-slider" class="azure-range" min="0" max="100" value="80">
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sleep Timer Popover Menu -->
+  <div id="sleep-popover" class="azure-popover" popover>
+    <button type="button" class="popover-item" data-sleep="0">Turn Off</button>
+    <button type="button" class="popover-item" data-sleep="5">5 Minutes</button>
+    <button type="button" class="popover-item" data-sleep="15">15 Minutes</button>
+    <button type="button" class="popover-item" data-sleep="30">30 Minutes</button>
+    <button type="button" class="popover-item" data-sleep="45">45 Minutes</button>
+    <button type="button" class="popover-item" data-sleep="60">60 Minutes</button>
+  </div>
+
+  <!-- Native Dialog: Create / Rename Playlist -->
+  <dialog id="playlist-dialog" class="azure-dialog" closedby="any" aria-labelledby="playlist-dialog-title">
+    <form method="dialog" id="playlist-form">
+      <div class="dialog-head">
+        <h1 id="playlist-dialog-title">Create Playlist</h1>
+        <button type="button" class="icon-btn-sm" onclick="this.closest('dialog').close()" aria-label="Close"><span class="material-icons-round">close</span></button>
+      </div>
+      <div class="dialog-body">
+        <label for="playlist-name-input" style="display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.45rem;">Playlist name</label>
+        <input type="text" id="playlist-name-input" class="azure-input" maxlength="40" placeholder="Late Night Focus" required autofocus>
+      </div>
+      <div class="dialog-foot">
+        <button type="submit" value="cancel" class="pill-btn" formnovalidate>Cancel</button>
+        <button type="submit" value="save" class="pill-btn pill-btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Dialog: Add Track to Playlist -->
+  <dialog id="add-to-playlist-dialog" class="azure-dialog" closedby="any" aria-labelledby="atp-title">
+    <div class="dialog-head">
+      <h1 id="atp-title">Add to Playlist</h1>
+      <button type="button" class="icon-btn-sm" onclick="this.closest('dialog').close()" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="dialog-body" id="atp-list"></div>
+    <div class="dialog-foot">
+      <button type="button" class="pill-btn" id="atp-create-new">New Playlist</button>
+      <button type="button" class="pill-btn pill-btn-primary" onclick="this.closest('dialog').close()">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Custom LRC Lyrics Editor -->
+  <dialog id="lyrics-dialog" class="azure-dialog" closedby="any" aria-labelledby="lyrics-dialog-title">
+    <div class="dialog-head">
+      <h1 id="lyrics-dialog-title">Custom Synced / Plain Lyrics</h1>
+      <button type="button" class="icon-btn-sm" onclick="this.closest('dialog').close()" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin: 0 0 0.65rem; font-size: 0.8rem; color: var(--text-secondary);">Paste standard <code>[mm:ss.xx] Line</code> LRC format for karaoke sync, or plain text lyrics. Saved locally in your browser.</p>
+      <textarea id="lyrics-textarea" class="azure-textarea" placeholder="[00:12.00] First line here&#10;[00:16.50] Second line here"></textarea>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="pill-btn" id="lyrics-clear-custom-btn" style="color: var(--danger);">Remove Custom</button>
+      <button type="button" class="pill-btn" onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="button" class="pill-btn pill-btn-primary" id="lyrics-save-custom-btn">Save Lyrics</button>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Track Info & Credits -->
+  <dialog id="info-dialog" class="azure-dialog" closedby="any" aria-labelledby="info-dialog-title">
+    <div class="dialog-head">
+      <h1 id="info-dialog-title">Track Details</h1>
+      <button type="button" class="icon-btn-sm" onclick="this.closest('dialog').close()" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="dialog-body" id="info-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="pill-btn" id="info-copy-btn">Copy Track Info</button>
+      <button type="button" class="pill-btn pill-btn-primary" onclick="this.closest('dialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Keyboard Shortcuts -->
+  <dialog id="shortcuts-dialog" class="azure-dialog" closedby="any" aria-labelledby="shortcuts-title">
+    <div class="dialog-head">
+      <h1 id="shortcuts-title">Keyboard Shortcuts</h1>
+      <button type="button" class="icon-btn-sm" onclick="this.closest('dialog').close()" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="dialog-body">
+      <table class="kbd-table">
+        <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="kbd-key">Space</span></td><td>Play / Pause</td></tr>
+          <tr><td><span class="kbd-key">←</span> / <span class="kbd-key">→</span></td><td>Seek −5s / +5s</td></tr>
+          <tr><td><span class="kbd-key">Shift</span> + <span class="kbd-key">←</span> / <span class="kbd-key">→</span></td><td>Previous / Next track</td></tr>
+          <tr><td><span class="kbd-key">↑</span> / <span class="kbd-key">↓</span></td><td>Volume up / down</td></tr>
+          <tr><td><span class="kbd-key">M</span></td><td>Mute / Unmute</td></tr>
+          <tr><td><span class="kbd-key">S</span></td><td>Toggle Shuffle</td></tr>
+          <tr><td><span class="kbd-key">R</span></td><td>Cycle Repeat (Off / All / One)</td></tr>
+          <tr><td><span class="kbd-key">H</span></td><td>Favorite current track</td></tr>
+          <tr><td><span class="kbd-key">L</span> / <span class="kbd-key">Q</span></td><td>Toggle Lyrics / Queue panel</td></tr>
+          <tr><td><span class="kbd-key">F</span></td><td>Toggle Zen Focus Mode</td></tr>
+          <tr><td><span class="kbd-key">/</span></td><td>Focus search bar</td></tr>
+          <tr><td><span class="kbd-key">?</span></td><td>Open shortcuts help</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="pill-btn pill-btn-primary" onclick="this.closest('dialog').close()">Got it</button>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Full-Screen Zen / Now Playing Mode -->
+  <dialog id="zen-dialog" class="zen-dialog" aria-labelledby="zen-title">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.75rem; border-bottom: 1px solid var(--border-subtle);">
+      <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);">Azure Zen Focus Mode</span>
+      <button type="button" class="pill-btn" onclick="this.closest('dialog').close()">
+        <span class="material-icons-round" style="font-size: 1.05rem;">fullscreen_exit</span>
+        <span>Exit</span>
+      </button>
+    </div>
+    <div class="zen-inner">
+      <div style="text-align: center;">
+        <div class="zen-art" id="zen-art" style="background: linear-gradient(135deg, #0ea5e9, #6366f1);">
+          <span class="material-icons-round" style="font-size: 5rem; color: #fff;">graphic_eq</span>
+        </div>
+        <h1 id="zen-title" style="margin: 0 0 0.3rem; font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 800;">No Track Selected</h1>
+        <p id="zen-artist" style="margin: 0 0 1rem; color: var(--text-secondary);">Azure Music Pro</p>
+        <div style="display: flex; justify-content: center; gap: 0.75rem; align-items: center;">
+          <button type="button" class="ctrl-btn" id="zen-prev-btn" aria-label="Previous"><span class="material-icons-round" style="font-size: 2rem;">skip_previous</span></button>
+          <button type="button" class="play-master-btn" id="zen-play-btn" style="width: 3.4rem; height: 3.4rem;" aria-label="Play or pause"><span class="material-icons-round" id="zen-play-icon" style="font-size: 2.2rem;">play_arrow</span></button>
+          <button type="button" class="ctrl-btn" id="zen-next-btn" aria-label="Next"><span class="material-icons-round" style="font-size: 2rem;">skip_next</span></button>
+        </div>
+      </div>
+      <div class="zen-lyrics-box" id="zen-lyrics">
+        <p style="color: var(--text-muted); font-size: 1rem;">Lyrics will appear here when you play a song.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="./js/songs.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
