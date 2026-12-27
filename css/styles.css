@@ -829,9 +829,10 @@ dialog.zen-dialog[open] {
 .zen-player-col { display: flex; flex-direction: column; align-items: center; }
 
 .zen-art {
-  width: min(320px, 76vw); aspect-ratio: 1;
+  width: min(300px, 72vw); aspect-ratio: 1;
+  flex-shrink: 0;
   border-radius: 1.4rem; display: grid; place-items: center;
-  margin: 0.5rem auto 1.35rem;
+  margin: 0.5rem auto 1.2rem;
   box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.78), 0 0 80px -20px var(--accent-glow);
   position: relative; overflow: hidden;
   transition: transform 0.35s ease;

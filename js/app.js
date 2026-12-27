@@ -342,14 +342,31 @@
   }
 
   // Web Audio Pipeline (EQ + Analyser)
-  function ensureAudioContext() {
+  // Guard against the classic cross-origin silence bug:
+  // Inside APK WebViews (e.g. html2app.dev), HTML runs on a local origin while MP3s stream from
+  // github.io. Calling createMediaElementSource() on a cross-origin <audio> silently outputs 0s!
+  function isSameOriginAudio(src) {
+    try {
+      if (!src || (location.protocol !== 'http:' && location.protocol !== 'https:')) return false;
+      const u = new URL(src, location.href);
+      return u.origin === location.origin;
+    } catch {
+      return false;
+    }
+  }
+
+  function ensureAudioContext(trackSrc = null) {
+    const canAttachElement = Boolean(trackSrc && isSameOriginAudio(trackSrc));
+    if (!canAttachElement && !trackSrc) {
+      // Called for ambient noise mixer only — safe to create context without hijacking <audio>
+    }
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return false;
       audioCtx = new Ctx();
     }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    if (!webAudioConnected && location.protocol !== 'file:') {
+    if (!webAudioConnected && canAttachElement) {
       try {
         mediaSource = audioCtx.createMediaElementSource(audio);
         eqFilters = EQ_FREQS.map((freq, i) => {
@@ -731,13 +748,16 @@
     if (!song) return;
     if (currentId === id && !forceStart) { togglePlayback(); return; }
     haptic(12);
-    ensureAudioContext();
     currentId = id;
     loopA = null; loopB = null; updateABUI();
     lyricsOffset = 0; lyricsOffsetLabel.hidden = true;
 
     audio.src = song.src;
+    audio.muted = false;
+    audio.volume = Number.isFinite(state.volume) ? state.volume : 0.8;
     audio.playbackRate = state.speed || 1;
+    // Only attach Web Audio EQ/Analyser if strictly same-origin (prevents silent APK playback!)
+    if (isSameOriginAudio(song.src)) ensureAudioContext(song.src);
     audio.play().then(() => { isPlaying = true; updateTransportUI(); }).catch(() => {
       toast(`Could not play "${song.title}"`, 'error');
     });
@@ -774,8 +794,9 @@
   function togglePlayback() {
     if (currentId === -1) { if (songs.length) playTrack(songs[0].id); return; }
     haptic(10);
-    ensureAudioContext();
-    if (audio.paused) { audio.play().catch(() => {}); isPlaying = true; }
+    const activeSrc = audio.currentSrc || audio.src;
+    if (isSameOriginAudio(activeSrc)) ensureAudioContext(activeSrc);
+    if (audio.paused) { audio.muted = false; audio.play().catch(() => {}); isPlaying = true; }
     else { audio.pause(); isPlaying = false; }
     updateTransportUI();
     renderCurrentView();
