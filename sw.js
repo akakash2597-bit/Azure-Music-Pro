@@ -1,11 +1,16 @@
-/* Azure Music Pro v3.0 — Offline App Shell Service Worker */
-const SHELL_CACHE = 'azure-shell-v3';
+/* Azure Music Pro v4.0 — Ultra-Fast Offline App Shell Service Worker */
+const SHELL_CACHE = 'azure-shell-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './manifest.json',
   './css/styles.css',
   './js/songs.js',
-  './js/app.js'
+  './js/app.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -29,21 +34,24 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never hijack MP3 streaming requests (offline audio is managed cleanly via IndexedDB blobs)
+  // Offline MP3 audio is managed cleanly by IndexedDB blobs so never bloat shell cache
   if (url.pathname.endsWith('.mp3') || url.hostname.includes('lrclib.net')) return;
 
-  // Network-first for app shell so online users always get fresh updates, falling back to cache offline
+  // Stale-while-revalidate for super-fast instant app startup on same origin!
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+      caches.match(req).then((cached) => {
+        const net = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached || caches.match('./index.html'));
+        return cached || net;
+      })
     );
   }
 });

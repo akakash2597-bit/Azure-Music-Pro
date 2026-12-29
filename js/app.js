@@ -21,8 +21,8 @@
   const defaultState = {
     favorites: [],
     playlists: [
-      { id: 'pl_chill', name: 'Deep Focus Chill', tracks: [0, 4, 5, 26, 30, 35, 42] },
-      { id: 'pl_energy', name: 'Night Drive', tracks: [1, 2, 3, 12, 23, 29, 34] }
+      { id: 'pl_chill', name: 'Deep Focus Chill', tracks: [0, 4, 5, 6, 8, 15, 22] },
+      { id: 'pl_energy', name: 'Night Drive', tracks: [1, 2, 3, 12, 14, 17, 23] }
     ],
     recent: [],
     playCounts: {},
@@ -36,7 +36,9 @@
     eq: [0, 0, 0, 0, 0],
     speed: 1,
     lyricsSize: 1.08,
-    autoOffline: true
+    autoOffline: true,
+    sfx: true,
+    particles: true
   };
 
   let state = { ...defaultState, ...loadJSON(STORAGE_KEY, defaultState) };
@@ -95,49 +97,45 @@
   const durationMap = {};
   songs.forEach(s => { if (s.duration) durationMap[s.id] = s.duration; });
 
-  // Smart Auto-Generated Mixes
+  // Smart Auto-Generated Mixes (tailored to your 26 built-in tracks)
   const SMART_MIXES = [
     {
       id: 'mix_chill',
-      title: 'Chill Evening',
-      desc: 'Ambient, dreamy & calm tracks to unwind.',
+      title: 'Chill Vibes',
+      desc: 'Soft, dreamy & late-night tracks to unwind.',
       icon: 'nights_stay',
       gradient: 'linear-gradient(135deg, #0ea5e9, #312e81)',
-      filter: s => /ambient|chill|lo-fi|dream/i.test(s.genre || '')
+      filter: s => /chill|acoustic/i.test(s.genre || '') || /dandelions|infinity|let me down|lovely|thousand/i.test(s.title)
     },
     {
       id: 'mix_electronic',
       title: 'Electronic Pulse',
-      desc: 'Synthwave, synthpop & uplifting energy.',
+      desc: 'Synthpop, drops & atmospheric night energy.',
       icon: 'bolt',
       gradient: 'linear-gradient(135deg, #8b5cf6, #ec4899)',
-      filter: s => /electronic|synth/i.test(s.genre || '')
+      filter: s => /electronic|synth/i.test(s.genre || '') || /middle of the night|unstoppable|no lie/i.test(s.title)
     },
     {
-      id: 'mix_acoustic',
-      title: 'Acoustic Glow',
-      desc: 'Warm stripped-back & soulful melodies.',
+      id: 'mix_indie',
+      title: 'Indie Feels',
+      desc: 'Moody, nostalgic & soulful indie favorites.',
       icon: 'music_note',
       gradient: 'linear-gradient(135deg, #f59e0b, #ef4444)',
-      filter: s => /acoustic|indie/i.test(s.genre || '')
+      filter: s => /indie/i.test(s.genre || '')
     },
     {
       id: 'mix_pop',
       title: 'Pop Classics',
-      desc: 'Feel-good favorites everyone knows.',
+      desc: 'Feel-good anthems you know by heart.',
       icon: 'star',
       gradient: 'linear-gradient(135deg, #06b6d4, #10b981)',
       filter: s => (s.genre || '').toLowerCase() === 'pop'
-    },
-    {
-      id: 'mix_cc',
-      title: 'Free CC Discovery',
-      desc: 'All 24 Creative Commons instrumental gems.',
-      icon: 'explore',
-      gradient: 'linear-gradient(135deg, #10b981, #3b82f6)',
-      filter: s => s.license && s.license.startsWith('CC')
     }
   ];
+
+  // PWA Direct Install State
+  let deferredInstallPrompt = null;
+  let sfxCtx = null;
 
   // Web Audio Nodes
   let audioCtx = null;
@@ -333,6 +331,7 @@
     window.addEventListener('resize', () => detectDevice(false));
 
     renderQuickPicks();
+    renderVibeOfDay();
     renderSmartMixes();
     renderGenreChips();
     renderPlaylistsSidebar();
@@ -341,11 +340,18 @@
     renderCurrentView();
     bindEvents();
     initRippleEffects();
+    initPwaInstall();
+    updateSfxUI();
     installDialogLightDismissFallback();
     startVisualizerLoop();
     initOfflineSystem();
 
-    // Register Service Worker for offline app-shell caching (website + PWA)
+    // Handle PWA Home-Screen Shortcut URLs (?view=favorites or ?view=offline)
+    const params = new URLSearchParams(location.search);
+    if (params.get('view') === 'favorites') switchView('favorites');
+    else if (params.get('view') === 'offline') enterOfflineMode('manual');
+
+    // Register Service Worker for fast offline app-shell caching (website + PWA)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -526,7 +532,7 @@
       { key: 'recent', title: 'Recently Played', icon: 'history', grad: 'linear-gradient(135deg, #0ea5e9, #22d3ee)' },
       { key: 'pl_chill', title: 'Deep Focus Chill', icon: 'spa', grad: 'linear-gradient(135deg, #10b981, #06b6d4)' },
       { key: 'pl_energy', title: 'Night Drive', icon: 'directions_car', grad: 'linear-gradient(135deg, #f97316, #ec4899)' },
-      { key: 'mix_cc', title: 'Free CC Gems', icon: 'workspace_premium', grad: 'linear-gradient(135deg, #14b8a6, #6366f1)' },
+      { key: 'mix_indie', title: 'Indie Feels', icon: 'auto_awesome', grad: 'linear-gradient(135deg, #14b8a6, #6366f1)' },
       { key: 'stats', title: 'Top Played', icon: 'trending_up', grad: 'linear-gradient(135deg, #a855f7, #f43f5e)' }
     ];
     document.getElementById('quick-picks-grid').innerHTML = picks.map(p => `
@@ -537,6 +543,33 @@
         <span class="qp-title">${escapeHtml(p.title)}</span>
       </button>
     `).join('');
+  }
+
+  function renderVibeOfDay() {
+    const el = document.getElementById('vibe-day-card');
+    if (!el || !songs.length) return;
+    const d = new Date();
+    const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+    const pick = songs[seed % songs.length];
+    el.innerHTML = `
+      <div class="vibe-day-left">
+        <div class="track-art" style="background:${pick.accent}; width:3.1rem; height:3.1rem;">${escapeHtml(getInitials(pick.title))}</div>
+        <div class="track-meta">
+          <span class="vibe-day-badge"><span class="material-icons-round" style="font-size:0.85rem;">auto_awesome</span> Vibe of the Day</span>
+          <p class="track-title" style="font-size:0.95rem;">${escapeHtml(pick.title)}</p>
+          <p class="track-artist">${escapeHtml(pick.artist)} &bull; ${escapeHtml(pick.genre || 'Pop')}</p>
+        </div>
+      </div>
+      <button type="button" class="pill-btn pill-btn-primary" id="vibe-play-btn" style="padding:0.45rem 0.95rem;">
+        <span class="material-icons-round" style="font-size:1.05rem;">play_arrow</span>
+        <span>Play</span>
+      </button>
+    `;
+    document.getElementById('vibe-play-btn').addEventListener('click', (e) => {
+      burstSparkles(e.clientX, e.clientY, 8);
+      playUiSfx('chime');
+      playTrack(pick.id, true);
+    });
   }
 
   function renderSmartMixes() {
@@ -557,7 +590,7 @@
   function renderGenreChips() {
     const counts = {};
     songs.forEach(s => { const g = s.genre || 'Pop'; counts[g] = (counts[g] || 0) + 1; });
-    const genres = ['All', 'Free CC', ...Object.keys(counts).sort()];
+    const genres = ['All', ...Object.keys(counts).sort()];
     genreChipsEl.innerHTML = genres.map(g =>
       `<button type="button" class="chip-btn" data-genre="${escapeHtml(g)}" aria-pressed="${g === activeGenre}">${escapeHtml(g)}</button>`
     ).join('');
@@ -565,8 +598,7 @@
 
   function getFilteredSongs() {
     let list = [...songs];
-    if (activeGenre === 'Free CC') list = list.filter(s => s.license && s.license.startsWith('CC'));
-    else if (activeGenre !== 'All') list = list.filter(s => (s.genre || 'Pop') === activeGenre);
+    if (activeGenre !== 'All') list = list.filter(s => (s.genre || 'Pop') === activeGenre);
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       list = list.filter(s =>
@@ -579,7 +611,6 @@
       case 'artist': list.sort((a, b) => a.artist.localeCompare(b.artist)); break;
       case 'plays': list.sort((a, b) => (state.playCounts[b.id] || 0) - (state.playCounts[a.id] || 0)); break;
       case 'duration': list.sort((a, b) => (durationMap[b.id] || 0) - (durationMap[a.id] || 0)); break;
-      case 'cc': list.sort((a, b) => (b.license ? 1 : 0) - (a.license ? 1 : 0)); break;
     }
     return list;
   }
@@ -608,7 +639,7 @@
       if (isGrid) {
         return `<div class="song-card ${playing ? 'is-playing' : ''}" data-play-id="${song.id}" role="button" tabindex="0" aria-label="Play ${escapeHtml(song.title)} by ${escapeHtml(song.artist)}">
           <div class="track-art" style="background:${grad};">
-            <span>${escapeHtml(getInitials(song.title))}</span>
+            <span>${playing && isPlaying ? '<span class="eq-mini-bars" aria-hidden="true"><span></span><span></span><span></span></span>' : escapeHtml(getInitials(song.title))}</span>
             <div class="play-overlay"><span class="material-icons-round">${playing && isPlaying ? 'pause' : 'play_arrow'}</span></div>
           </div>
           <div class="track-meta">
@@ -1288,6 +1319,8 @@
       if (!lyricsCache[id] && !customLyrics[id]) {
         fetchLyricsForTrack(song).catch(() => {});
       }
+      playUiSfx('chime');
+      burstSparkles(window.innerWidth / 2, window.innerHeight * 0.45, 10);
       toast(`Saved "${song.title}" (${(blob.size / 1048576).toFixed(1)} MB) for Offline!`, 'offline_pin');
     } catch (err) {
       console.warn('Offline download failed:', err);
@@ -1494,12 +1527,193 @@
     }
   }
 
-  // Tactile Material-Style Click Ripple Effect across interactive controls
+  // =========================================================
+  // CUTE UI SOUND ENGINE (Synthesized — zero external files!)
+  // =========================================================
+  function playUiSfx(kind = 'pop') {
+    if (state.sfx === false) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!sfxCtx) sfxCtx = new Ctx();
+      if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
+      const now = sfxCtx.currentTime;
+      const playTone = (freqStart, freqEnd, dur, type = 'sine', vol = 0.06, delay = 0) => {
+        const osc = sfxCtx.createOscillator();
+        const gain = sfxCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + delay + dur);
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.linearRampToValueAtTime(vol, now + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+        osc.connect(gain);
+        gain.connect(sfxCtx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.02);
+      };
+      if (kind === 'like') {
+        playTone(523.25, 659.25, 0.14, 'triangle', 0.075, 0);
+        playTone(659.25, 1046.5, 0.22, 'sine', 0.07, 0.07);
+      } else if (kind === 'chime') {
+        playTone(523.25, 523.25, 0.16, 'sine', 0.06, 0);
+        playTone(659.25, 659.25, 0.18, 'sine', 0.055, 0.06);
+        playTone(783.99, 1046.5, 0.26, 'triangle', 0.05, 0.12);
+      } else if (kind === 'skip') {
+        playTone(340, 520, 0.07, 'sine', 0.055, 0);
+      } else if (kind === 'delete') {
+        playTone(420, 220, 0.11, 'triangle', 0.055, 0);
+      } else {
+        // Soft cute bubble pop
+        playTone(460, 740, 0.065, 'sine', 0.045, 0);
+      }
+    } catch {}
+  }
+
+  function updateSfxUI() {
+    const enabled = state.sfx !== false;
+    const btn = document.getElementById('sfx-toggle-btn');
+    const icon = document.getElementById('sfx-toggle-icon');
+    const sw = document.getElementById('offline-sfx-switch');
+    if (btn) { btn.setAttribute('aria-pressed', String(enabled)); btn.classList.toggle('is-muted', !enabled); }
+    if (icon) icon.textContent = enabled ? 'volume_up' : 'volume_off';
+    if (sw) sw.checked = enabled;
+    const psw = document.getElementById('offline-particles-switch');
+    if (psw) psw.checked = state.particles !== false;
+  }
+
+  // Cute Floating Hearts & Sparkles Effects
+  function burstHearts(x, y, count = 6) {
+    if (state.particles === false || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.getElementById('fx-layer');
+    if (!layer) return;
+    const glyphs = ['♥', '♡', '❤'];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'floating-heart';
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
+      el.style.setProperty('--rot', `${(Math.random() - 0.5) * 38}deg`);
+      el.style.animationDelay = `${i * 0.04}s`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+  }
+
+  function burstSparkles(x, y, count = 8) {
+    if (state.particles === false || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.getElementById('fx-layer');
+    if (!layer) return;
+    const glyphs = ['✦', '✧', '⋆'];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = 34 + Math.random() * 44;
+      const el = document.createElement('span');
+      el.className = 'sparkle-dot';
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+      el.style.setProperty('--sy', `${Math.sin(angle) * dist}px`);
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+  }
+
+  // =========================================================
+  // PERFECT DIRECT PWA INSTALL ENGINE
+  // =========================================================
+  function isStandalonePwa() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function setInstallUiVisible(show) {
+    ['install-pwa-btn', 'sidebar-install-btn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = !show;
+    });
+    const aboutBtn = document.getElementById('about-install-btn');
+    if (aboutBtn) aboutBtn.hidden = isStandalonePwa();
+    const card = document.getElementById('pwa-install-card');
+    if (card) {
+      const dismissed = sessionStorage.getItem('azure_pwa_dismissed') === '1';
+      card.hidden = !show || dismissed || isStandalonePwa();
+    }
+  }
+
+  async function triggerPwaInstall() {
+    playUiSfx('chime');
+    if (isStandalonePwa()) {
+      toast('Azure Music is already installed!', 'check_circle');
+      return;
+    }
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        burstSparkles(window.innerWidth / 2, window.innerHeight / 2, 12);
+        toast('Installing Azure Music App...', 'install_mobile');
+        setInstallUiVisible(false);
+      }
+      deferredInstallPrompt = null;
+    } else {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const msg = isIOS
+        ? '<strong>On iPhone / iPad (Safari):</strong><br>1. Tap the <strong>Share</strong> icon (square with arrow up) at the bottom.<br>2. Scroll down and tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong> — Azure Music opens full-screen like a native app!'
+        : '<strong>On Android / Chrome / Edge:</strong><br>1. Tap the browser menu (<strong>⋮</strong> or address-bar install icon).<br>2. Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>3. Enjoy fast, full-screen playback with Offline Vault!';
+      document.getElementById('install-instructions-text').innerHTML = msg;
+      document.getElementById('install-dialog').showModal();
+    }
+  }
+
+  function initPwaInstall() {
+    if (isStandalonePwa()) {
+      setInstallUiVisible(false);
+      return;
+    }
+    // Always show subtle install button on mobile/web so users can install or see quick steps
+    setInstallUiVisible(true);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      setInstallUiVisible(true);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setInstallUiVisible(false);
+      playUiSfx('chime');
+      burstSparkles(window.innerWidth / 2, window.innerHeight / 3, 14);
+      toast('Azure Music installed successfully! 🎉', 'verified');
+    });
+
+    ['install-pwa-btn', 'sidebar-install-btn', 'pwa-banner-install', 'about-install-btn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', triggerPwaInstall);
+    });
+    const dismiss = document.getElementById('pwa-banner-dismiss');
+    if (dismiss) dismiss.addEventListener('click', () => {
+      sessionStorage.setItem('azure_pwa_dismissed', '1');
+      document.getElementById('pwa-install-card').hidden = true;
+    });
+  }
+
+  // Tactile Material-Style Click Ripple + Cute Pop Sound across interactive controls
   function initRippleEffects() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.addEventListener('pointerdown', (e) => {
       const target = e.target.closest('button, .song-card, .song-row, .offline-track-card, .quick-pick-card, .mix-card, .queue-item');
       if (!target || target.disabled) return;
+      // Pick cute sound automatically based on control intent
+      if (target.matches('[data-fav-id], #footer-fav-btn, #zen-fav-btn')) playUiSfx('like');
+      else if (target.matches('#next-btn, #prev-btn, #zen-next-btn, #zen-prev-btn')) playUiSfx('skip');
+      else if (target.matches('[data-off-del], #offline-clear-all-btn, #collection-delete-btn')) playUiSfx('delete');
+      else if (target.matches('.theme-swatch, .offline-theme-card')) playUiSfx('chime');
+      else playUiSfx('pop');
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (getComputedStyle(target).position === 'static') target.classList.add('ripple-host');
       else target.style.overflow = target.style.overflow || 'hidden';
 
@@ -1619,11 +1833,77 @@
       if (nav.dataset.view) switchView(nav.dataset.view);
       else if (nav.dataset.playlistId) switchView('playlist', nav.dataset.playlistId);
     });
-    document.querySelectorAll('.theme-swatch, .offline-theme-card').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.theme-swatch, .offline-theme-card').forEach(b => b.addEventListener('click', (e) => {
       haptic(8);
       applyTheme(b.dataset.themePick);
+      burstSparkles(e.clientX, e.clientY, 8);
       toast(`Theme: ${b.dataset.themePick.charAt(0).toUpperCase() + b.dataset.themePick.slice(1)}`, 'palette');
     }));
+
+    // Cute Sound FX & Effects Toggles
+    const toggleSfx = () => {
+      state.sfx = state.sfx === false ? true : false;
+      saveState();
+      updateSfxUI();
+      if (state.sfx) playUiSfx('chime');
+      toast(state.sfx ? 'Button click sounds ON' : 'Button click sounds OFF', state.sfx ? 'volume_up' : 'volume_off');
+    };
+    const sfxBtn = document.getElementById('sfx-toggle-btn');
+    if (sfxBtn) sfxBtn.addEventListener('click', toggleSfx);
+    const offSfx = document.getElementById('offline-sfx-switch');
+    if (offSfx) offSfx.addEventListener('change', (e) => {
+      state.sfx = e.target.checked;
+      saveState();
+      updateSfxUI();
+      if (state.sfx) playUiSfx('chime');
+    });
+    const offPart = document.getElementById('offline-particles-switch');
+    if (offPart) offPart.addEventListener('change', (e) => {
+      state.particles = e.target.checked;
+      saveState();
+      toast(state.particles ? 'Sparkle & heart effects ON' : 'Effects muted', 'auto_awesome');
+    });
+
+    // Surprise Me Randomizer
+    const surpriseBtn = document.getElementById('hero-surprise-btn');
+    if (surpriseBtn) surpriseBtn.addEventListener('click', (e) => {
+      if (!songs.length) return;
+      const pool = songs.filter(s => s.id !== currentId);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || songs[0];
+      burstSparkles(e.clientX, e.clientY, 10);
+      playUiSfx('chime');
+      playTrack(pick.id, true);
+      toast(`Surprise pick: ${pick.title}`, 'casino');
+    });
+
+    // Clear History & Reset Stats
+    const clrHist = document.getElementById('clear-history-btn');
+    if (clrHist) clrHist.addEventListener('click', () => {
+      state.recent = []; saveState(); renderCounts(); renderCurrentView();
+      toast('History cleared', 'history_toggle_off');
+    });
+    const rstStats = document.getElementById('reset-stats-btn');
+    if (rstStats) rstStats.addEventListener('click', () => {
+      state.playCounts = {}; state.listenSeconds = 0; saveState(); renderStats();
+      toast('Listening stats reset', 'restart_alt');
+    });
+
+    // Double-Tap Big Artwork to Like with Heart Pop!
+    let lastArtTap = 0;
+    document.getElementById('zen-art').addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastArtTap < 330 && currentId >= 0) {
+        const overlay = document.getElementById('zen-doubletap-heart');
+        if (overlay) {
+          overlay.classList.remove('pop');
+          void overlay.offsetWidth;
+          overlay.classList.add('pop');
+        }
+        if (!state.favorites.includes(currentId)) toggleFavorite(currentId);
+        else { playUiSfx('like'); burstHearts(window.innerWidth / 2, window.innerHeight * 0.35, 8); }
+      }
+      lastArtTap = now;
+    });
 
     // Offline Mode Shortcut & Vault Controls
     document.getElementById('offline-toggle-btn').addEventListener('click', () => {
@@ -1731,7 +2011,15 @@
         return;
       }
       const favBtn = e.target.closest('[data-fav-id]');
-      if (favBtn) { e.stopPropagation(); toggleFavorite(+favBtn.dataset.favId); return; }
+      if (favBtn) {
+        e.stopPropagation();
+        const tid = +favBtn.dataset.favId;
+        const willLike = !state.favorites.includes(tid);
+        toggleFavorite(tid);
+        if (willLike) burstHearts(e.clientX, e.clientY, 6);
+        favBtn.classList.remove('heart-pop'); void favBtn.offsetWidth; favBtn.classList.add('heart-pop');
+        return;
+      }
       const qBtn = e.target.closest('[data-queue-id]');
       if (qBtn) { e.stopPropagation(); addToQueue(+qBtn.dataset.queueId); return; }
       const plBtn = e.target.closest('[data-pl-id]');
@@ -1771,8 +2059,21 @@
     repeatBtn.addEventListener('click', cycleRep);
     zenRepeatBtn.addEventListener('click', cycleRep);
 
-    footerFavBtn.addEventListener('click', e => { e.stopPropagation(); if (currentId >= 0) toggleFavorite(currentId); });
-    zenFavBtn.addEventListener('click', () => { if (currentId >= 0) toggleFavorite(currentId); });
+    footerFavBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (currentId >= 0) {
+        const willLike = !state.favorites.includes(currentId);
+        toggleFavorite(currentId);
+        if (willLike) burstHearts(e.clientX, e.clientY, 6);
+      }
+    });
+    zenFavBtn.addEventListener('click', e => {
+      if (currentId >= 0) {
+        const willLike = !state.favorites.includes(currentId);
+        toggleFavorite(currentId);
+        if (willLike) burstHearts(e.clientX, e.clientY, 8);
+      }
+    });
 
     // Zen tool shortcuts
     document.getElementById('zen-open-queue').addEventListener('click', () => { zenDialog.close(); switchPanel('queue'); });

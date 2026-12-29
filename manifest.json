@@ -1,10 +1,33 @@
 {
+  "id": "./",
   "name": "Azure Music Pro",
   "short_name": "Azure Music",
-  "description": "Spotify-style personal audio studio with 50 songs, synced karaoke lyrics, EQ, focus tools, and true Offline Mode.",
-  "start_url": "./index.html",
+  "description": "Calm, Spotify-style personal music studio with 26 built-in tracks, live synced karaoke lyrics, equalizer, ambient focus sounds, cute click sounds, and true Offline Mode.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#070a12",
-  "theme_color": "#070a12"
+  "theme_color": "#0ea5e9",
+  "categories": ["music", "entertainment", "lifestyle"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Liked Songs",
+      "short_name": "Liked",
+      "url": "./?view=favorites",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Offline Vault",
+      "short_name": "Offline",
+      "url": "./?view=offline",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
 }

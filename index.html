@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#070a12">
+  <meta name="theme-color" content="#0ea5e9">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Azure Music Pro — Adaptive Spotify-style web music studio for mobile and desktop with 50 playable tracks, live synced karaoke lyrics, Web Audio visualizer, 5-band equalizer, ambient focus mixer, and shareable lyric quote cards.">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Azure Music">
+  <meta name="description" content="Azure Music Pro — Installable Spotify-style music studio with your 26 built-in songs, live synced karaoke lyrics, Web Audio visualizer, 5-band equalizer, ambient focus mixer, cute click sounds, and true Offline Mode.">
   <title>Azure Music Pro — Personal Audio Space</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,6 +22,8 @@
 <body>
   <a href="#main-heading" class="skip-link visually-hidden">Skip to music library</a>
   <div class="ambient-canvas" id="ambient-bg" aria-hidden="true"></div>
+  <div class="floating-notes-layer" id="floating-notes-layer" aria-hidden="true"></div>
+  <div id="fx-layer" class="floating-fx-layer" aria-hidden="true"></div>
   <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
   <div id="panel-backdrop" class="panel-backdrop" aria-hidden="true"></div>
 
@@ -34,7 +40,7 @@
         </div>
         <div>
           <p class="brand-title">AZURE</p>
-          <p class="brand-sub">Music Pro v2.5</p>
+          <p class="brand-sub">Music Pro v4.0</p>
         </div>
         <button type="button" class="icon-btn-sm" id="close-sidebar-btn" aria-label="Close navigation menu" style="margin-left: auto; display: none;">
           <span class="material-icons-round" style="font-size: 1.1rem;">close</span>
@@ -46,7 +52,7 @@
         <button type="button" class="nav-btn" data-view="library" aria-current="page">
           <span class="material-icons-round">home</span>
           <span>Home &amp; Library</span>
-          <span class="nav-count" id="count-library">50</span>
+          <span class="nav-count" id="count-library">26</span>
         </button>
         <button type="button" class="nav-btn" data-view="favorites">
           <span class="material-icons-round">favorite</span>
@@ -95,6 +101,13 @@
         </div>
       </div>
 
+      <div class="nav-section" style="padding-top: 0.2rem;">
+        <button type="button" class="pill-btn pwa-install-btn" id="sidebar-install-btn" style="width: 100%; justify-content: center; margin-bottom: 0.2rem;" hidden>
+          <span class="material-icons-round" style="font-size: 1.05rem;">install_mobile</span>
+          <span>Install Azure App</span>
+        </button>
+      </div>
+
       <div class="sidebar-mini-player">
         <div class="sidebar-mini-card">
           <div class="track-art" id="mini-art" style="width: 2.35rem; height: 2.35rem; background: linear-gradient(135deg, #1e293b, #334155);">
@@ -102,7 +115,7 @@
           </div>
           <div class="track-meta">
             <p class="track-title" id="mini-title" style="font-size: 0.78rem;">Ready to Play</p>
-            <p class="track-artist" id="mini-artist" style="font-size: 0.68rem;">50 playable tracks</p>
+            <p class="track-artist" id="mini-artist" style="font-size: 0.68rem;">26 tracks ready</p>
           </div>
         </div>
       </div>
@@ -123,7 +136,7 @@
         <div class="search-wrap" id="search-wrap">
           <label for="search-input" class="visually-hidden">Search songs, artists, albums, or genres</label>
           <span class="material-icons-round" aria-hidden="true">search</span>
-          <input type="search" id="search-input" class="search-input" placeholder="Search 50 songs, artists, genres..." autocomplete="off">
+          <input type="search" id="search-input" class="search-input" placeholder="Search 26 songs, artists, genres..." autocomplete="off">
           <span class="search-kbd" aria-hidden="true">/</span>
         </div>
 
@@ -132,6 +145,13 @@
             <span class="material-icons-round" id="device-indicator-icon" style="font-size: 0.9rem;">laptop</span>
             <span id="device-indicator-label">Desktop</span>
           </span>
+          <button type="button" class="pill-btn sfx-btn" id="sfx-toggle-btn" aria-pressed="true" title="Toggle cute click sounds">
+            <span class="material-icons-round" id="sfx-toggle-icon" style="font-size: 1.05rem;">volume_up</span>
+          </button>
+          <button type="button" class="pill-btn pwa-install-btn" id="install-pwa-btn" title="Install Azure Music as an App" hidden>
+            <span class="material-icons-round" style="font-size: 1.05rem;">install_mobile</span>
+            <span>Install</span>
+          </button>
           <button type="button" class="pill-btn offline-shortcut-btn" id="offline-toggle-btn" aria-pressed="false" title="Toggle Offline Mode (O)">
             <span class="material-icons-round" id="offline-toggle-icon" style="font-size: 1.05rem;">cloud_off</span>
             <span id="offline-toggle-label">Offline</span>
@@ -160,8 +180,29 @@
           </button>
         </div>
 
+        <!-- Direct PWA Install Banner (auto-hidden once installed or dismissed) -->
+        <div class="pwa-install-card" id="pwa-install-card" hidden>
+          <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+            <img src="./icons/icon-192.png" alt="" width="44" height="44" style="border-radius: 0.75rem; flex-shrink: 0;">
+            <div style="min-width: 0;">
+              <p style="margin: 0; font-size: 0.9rem; font-weight: 700;">Install Azure Music App</p>
+              <p style="margin: 0.1rem 0 0; font-size: 0.76rem; color: var(--text-secondary);">Fast, full-screen app right on your home screen — works offline too.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.4rem;">
+            <button type="button" class="pill-btn" id="pwa-banner-dismiss" style="padding: 0.4rem 0.75rem;">Later</button>
+            <button type="button" class="pill-btn pwa-install-btn" id="pwa-banner-install" style="padding: 0.42rem 0.95rem;">
+              <span class="material-icons-round" style="font-size: 1rem;">download</span>
+              <span>Install App</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Spotify Quick Picks 2/3-Column Grid -->
         <div class="quick-picks-grid" id="quick-picks-grid"></div>
+
+        <!-- Cute Daily Vibe Featured Card -->
+        <div class="vibe-day-card" id="vibe-day-card"></div>
 
         <!-- Made For You — Smart Auto Mixes Carousel -->
         <div class="section-head">
@@ -184,6 +225,10 @@
               <button type="button" class="pill-btn pill-btn-primary" id="hero-play-btn" style="padding: 0.4rem 0.9rem;">
                 <span class="material-icons-round" style="font-size: 1.05rem;">play_arrow</span>
                 <span>Play All</span>
+              </button>
+              <button type="button" class="pill-btn" id="hero-surprise-btn" style="padding: 0.4rem 0.85rem;">
+                <span class="material-icons-round" style="font-size: 1rem;">casino</span>
+                <span>Surprise Me</span>
               </button>
               <button type="button" class="pill-btn" id="hero-lyrics-btn" style="padding: 0.4rem 0.85rem;">
                 <span class="material-icons-round" style="font-size: 1rem;">lyrics</span>
@@ -208,7 +253,7 @@
         <!-- Library Heading & Genre Filters -->
         <div class="section-head" id="all-songs-anchor">
           <h2>All Tracks</h2>
-          <span class="section-sub" id="tracks-summary">Showing 50 tracks</span>
+          <span class="section-sub" id="tracks-summary">Showing 26 tracks</span>
         </div>
 
         <div class="filter-toolbar">
@@ -221,7 +266,6 @@
               <option value="artist">Artist A–Z</option>
               <option value="plays">Most Played</option>
               <option value="duration">Duration</option>
-              <option value="cc">Free CC First</option>
             </select>
             <button type="button" class="icon-btn-sm" id="layout-toggle-btn" aria-label="Toggle grid or list view" title="Switch Grid/List view">
               <span class="material-icons-round" id="layout-toggle-icon" style="font-size: 1.1rem;">view_list</span>
@@ -267,7 +311,7 @@
         <h2 style="margin: 0 0 0.3rem; font-size: 1.5rem; font-weight: 800;">Listening Stats &amp; Backup</h2>
         <p style="margin: 0 0 1.15rem; font-size: 0.85rem; color: var(--text-secondary);">Privately tracked in your browser via localStorage. Export anytime to back up favorites, playlists, and custom lyrics.</p>
         <div class="stats-grid">
-          <div class="stat-card"><p class="stat-label">Library Tracks</p><p class="stat-value" id="stat-total-tracks">50</p></div>
+          <div class="stat-card"><p class="stat-label">Library Tracks</p><p class="stat-value" id="stat-total-tracks">26</p></div>
           <div class="stat-card"><p class="stat-label">Total Plays</p><p class="stat-value" id="stat-total-plays">0</p></div>
           <div class="stat-card"><p class="stat-label">Listening Time</p><p class="stat-value" id="stat-listen-time">0m</p></div>
           <div class="stat-card"><p class="stat-label">Liked Songs</p><p class="stat-value" id="stat-favorites">0</p></div>
@@ -285,7 +329,15 @@
           </label>
           <button type="button" class="pill-btn" id="verify-all-btn">
             <span class="material-icons-round">fact_check</span>
-            <span>Check All 50 Tracks</span>
+            <span>Check All 26 Tracks</span>
+          </button>
+          <button type="button" class="pill-btn" id="clear-history-btn">
+            <span class="material-icons-round">history_toggle_off</span>
+            <span>Clear History</span>
+          </button>
+          <button type="button" class="pill-btn" id="reset-stats-btn" style="color: var(--danger);">
+            <span class="material-icons-round">restart_alt</span>
+            <span>Reset Stats</span>
           </button>
         </div>
         <div id="verify-report" style="margin-bottom: 1.25rem;" hidden></div>
@@ -403,6 +455,20 @@
                 </div>
                 <div class="offline-setting-row">
                   <div>
+                    <p style="margin: 0; font-size: 0.88rem; font-weight: 600;">Cute button click sounds</p>
+                    <p style="margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--text-secondary);">Soft pops, chimes &amp; sparkle sounds on taps (generated locally with zero downloads).</p>
+                  </div>
+                  <input type="checkbox" id="offline-sfx-switch" class="offline-switch" checked aria-label="Toggle cute button click sounds">
+                </div>
+                <div class="offline-setting-row">
+                  <div>
+                    <p style="margin: 0; font-size: 0.88rem; font-weight: 600;">Floating notes &amp; sparkle effects</p>
+                    <p style="margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--text-secondary);">Gentle drifting musical notes, hearts, and sparkle bursts.</p>
+                  </div>
+                  <input type="checkbox" id="offline-particles-switch" class="offline-switch" checked aria-label="Toggle floating musical notes and sparkles">
+                </div>
+                <div class="offline-setting-row">
+                  <div>
                     <p style="margin: 0; font-size: 0.88rem; font-weight: 600;">Manage device downloads</p>
                     <p style="margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--text-secondary);">Downloads require internet access and are stored in app/browser storage via IndexedDB.</p>
                   </div>
@@ -425,15 +491,21 @@
               <span class="material-icons-round" style="font-size: 1.85rem;">waves</span>
             </div>
             <div>
-              <h2 style="margin: 0; font-size: 1.3rem;">Azure Music Pro v2.5</h2>
-              <p style="margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--accent);">Spotify-Style Adaptive Edition &bull; by AK Akash</p>
+              <h2 style="margin: 0; font-size: 1.3rem;">Azure Music Pro v4.0</h2>
+              <p style="margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--accent);">Installable PWA &bull; Built-in 26 Tracks &bull; by AK Akash</p>
             </div>
           </div>
           <p style="font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary);">
-            Automatically adapts between a full 3-column desktop studio and a thumb-friendly Spotify-style mobile experience with floating mini-player, swipe gestures, bottom navigation, full-screen Now Playing sheet, bottom-sheet Lyrics/EQ/Focus studio, smart auto-mixes, and shareable lyric quote cards.
+            Focused personal audio studio featuring your <strong>26 built-in tracks</strong>, fast direct PWA installation, live synced karaoke lyrics (LRCLIB), true IndexedDB Offline Mode with auto/manual switching, 6 vibrant themes, tactile click sounds, floating heart &amp; sparkle bursts, double-tap artwork to like, Surprise Me randomizer, Vibe of the Day, 5-band EQ, ambient focus mixer, Pomodoro timer, and shareable lyric quote cards.
           </p>
-          <h3 style="margin: 1.15rem 0 0.6rem; font-size: 0.94rem;">Creative Commons &amp; Open-License Credits</h3>
-          <div class="credits-list" id="credits-list"></div>
+          <div style="margin-top: 1rem;">
+            <button type="button" class="pill-btn pwa-install-btn" id="about-install-btn">
+              <span class="material-icons-round" style="font-size: 1.05rem;">install_mobile</span>
+              <span>Install App Directly</span>
+            </button>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.75rem;">Tip: Double-tap the big album artwork in Now Playing to burst hearts and favorite the current song!</p>
+          <div class="credits-list" id="credits-list" hidden></div>
         </div>
       </section>
     </main>
@@ -596,7 +668,7 @@
         </div>
         <div class="track-meta">
           <p class="track-title" id="footer-title">Pick a song</p>
-          <p class="track-artist" id="footer-artist">50 tracks ready</p>
+          <p class="track-artist" id="footer-artist">26 tracks ready</p>
         </div>
         <button type="button" class="action-icon-btn" id="footer-fav-btn" aria-label="Toggle favorite for current track" title="Favorite (H)">
           <span class="material-icons-round" id="footer-fav-icon">favorite_border</span>
@@ -805,6 +877,27 @@
     </div>
   </dialog>
 
+  <!-- PWA Direct Install Help Dialog (for iOS / browsers without native prompt) -->
+  <dialog id="install-dialog" class="azure-dialog" closedby="any" aria-labelledby="install-dialog-title">
+    <div class="dialog-head">
+      <h1 id="install-dialog-title">Install Azure Music Pro</h1>
+      <button type="button" class="icon-btn-sm" onclick="this.closest('dialog').close()" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="dialog-body" style="display: grid; gap: 0.85rem; font-size: 0.88rem; line-height: 1.55;">
+      <div style="display: flex; align-items: center; gap: 0.8rem;">
+        <img src="./icons/icon-192.png" alt="Azure Music icon" width="52" height="52" style="border-radius: 0.9rem;">
+        <div>
+          <strong>Fast, full-screen &amp; offline-ready</strong>
+          <div style="font-size: 0.78rem; color: var(--text-secondary);">No app store needed — installs straight from this website.</div>
+        </div>
+      </div>
+      <div id="install-instructions-text" style="padding: 0.85rem; border-radius: 0.7rem; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border-subtle);"></div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="pill-btn pill-btn-primary" onclick="this.closest('dialog').close()">Got it</button>
+    </div>
+  </dialog>
+
   <!-- Spotify-Style Full-Screen Now Playing Sheet (Mobile + Desktop Zen Mode) -->
   <dialog id="zen-dialog" class="zen-dialog" aria-labelledby="zen-title">
     <div class="zen-topbar" id="zen-drag-handle">
@@ -823,9 +916,13 @@
     <div class="zen-scroll">
       <div class="zen-grid">
         <div class="zen-player-col">
-          <div class="zen-art" id="zen-art" style="background: linear-gradient(135deg, #0ea5e9, #6366f1);">
+          <div class="zen-art" id="zen-art" title="Double-tap to like!" style="background: linear-gradient(135deg, #0ea5e9, #6366f1); cursor: pointer;">
             <span class="material-icons-round" style="font-size: 5rem; color: #fff;">graphic_eq</span>
+            <div class="zen-doubletap-heart" id="zen-doubletap-heart" aria-hidden="true">
+              <span class="material-icons-round">favorite</span>
+            </div>
           </div>
+          <p id="zen-upnext-label" style="margin: -0.65rem 0 0.7rem; font-size: 0.74rem; color: var(--text-muted); text-align: center;">Double-tap art to like</p>
 
           <div class="zen-meta-row">
             <div style="min-width: 0;">

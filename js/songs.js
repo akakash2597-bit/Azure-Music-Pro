@@ -1,4 +1,4 @@
-/* Azure Music Pro — 50 Verified Playable Tracks */
+/* Azure Music Pro — 26 Built-in Tracks */
 window.AZURE_SONGS = [
   {
     "id": 0,
@@ -10,7 +10,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #0ea5e9, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 1,
@@ -22,7 +22,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #8b5cf6, #ec4899)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 2,
@@ -34,7 +34,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #06b6d4, #3b82f6)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 3,
@@ -46,7 +46,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #10b981, #06b6d4)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 4,
@@ -58,7 +58,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #f97316, #ec4899)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 5,
@@ -70,7 +70,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #6366f1, #a855f7)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 6,
@@ -82,7 +82,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #f43f5e, #fb923c)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 7,
@@ -94,7 +94,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #14b8a6, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 8,
@@ -106,7 +106,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #3b82f6, #1d4ed8)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 9,
@@ -118,7 +118,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #d946ef, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 10,
@@ -130,7 +130,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #0ea5e9, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 11,
@@ -142,7 +142,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #8b5cf6, #ec4899)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 12,
@@ -154,7 +154,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #06b6d4, #3b82f6)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 13,
@@ -166,7 +166,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #10b981, #06b6d4)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 14,
@@ -178,7 +178,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #f97316, #ec4899)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 15,
@@ -190,7 +190,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #6366f1, #a855f7)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 16,
@@ -202,7 +202,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #f43f5e, #fb923c)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 17,
@@ -214,7 +214,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #14b8a6, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 18,
@@ -226,7 +226,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #3b82f6, #1d4ed8)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 19,
@@ -238,7 +238,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #d946ef, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 20,
@@ -250,7 +250,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #0ea5e9, #6366f1)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 21,
@@ -262,7 +262,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #8b5cf6, #ec4899)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 22,
@@ -274,7 +274,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #06b6d4, #3b82f6)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 23,
@@ -286,7 +286,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #10b981, #06b6d4)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 24,
@@ -298,7 +298,7 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #f97316, #ec4899)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
+    "license": "Built-in Library"
   },
   {
     "id": 25,
@@ -310,390 +310,6 @@ window.AZURE_SONGS = [
     "accent": "linear-gradient(135deg, #6366f1, #a855f7)",
     "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
     "source": "Original Azure Library",
-    "license": "Personal Library"
-  },
-  {
-    "id": 26,
-    "title": "Pop Dream",
-    "artist": "Lilly Wolf",
-    "album": "Deleted Scenes",
-    "genre": "Dub",
-    "bpm": null,
-    "duration": 212,
-    "src": "./music/pop-dream.mp3",
-    "accent": "linear-gradient(135deg, #f43f5e, #fb923c)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
-    "source": "Openverse / Jamendo",
-    "license": "CC BY-NC-ND 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
-    "attribution": "\"Pop Dream\" by Lilly Wolf is licensed under CC BY-NC-ND 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/3.0/."
-  },
-  {
-    "id": 27,
-    "title": "A DREAM DAY",
-    "artist": "BAAL ANAMELECH",
-    "album": "BEYOND BORDERS",
-    "genre": "Ambient",
-    "bpm": null,
-    "duration": 279,
-    "src": "./music/a-dream-day.mp3",
-    "accent": "linear-gradient(135deg, #14b8a6, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
-    "source": "Openverse / Jamendo",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-    "attribution": "\"A DREAM DAY\" by BAAL ANAMELECH is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/."
-  },
-  {
-    "id": 28,
-    "title": "Chillout me",
-    "artist": "Antony Raijekov",
-    "album": "Jazz U",
-    "genre": "Chillout",
-    "bpm": null,
-    "duration": 227,
-    "src": "./music/chillout-me-2004.mp3",
-    "accent": "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
-    "source": "Openverse / Jamendo",
-    "license": "CC BY-NC-ND 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
-    "attribution": "\"Chillout me (2004)\" by Antony Raijekov is licensed under CC BY-NC-ND 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/3.0/."
-  },
-  {
-    "id": 29,
-    "title": "Dubstep Chillout One",
-    "artist": "Hasenchat",
-    "album": "Dance Songs 2014",
-    "genre": "Dance",
-    "bpm": null,
-    "duration": 211,
-    "src": "./music/dubstep-chillout-one.mp3",
-    "accent": "linear-gradient(135deg, #d946ef, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
-    "source": "Openverse / Jamendo",
-    "license": "CC BY-NC-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
-    "attribution": "\"Dubstep Chillout One\" by Hasenchat is licensed under CC BY-NC-SA 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/3.0/."
-  },
-  {
-    "id": 30,
-    "title": "Lofi Instrumental Pop",
-    "artist": "Kreativ",
-    "album": "Lo-fi chill music soothing",
-    "genre": "Hiphop",
-    "bpm": null,
-    "duration": 127,
-    "src": "./music/lofi-instrumental-pop.mp3",
-    "accent": "linear-gradient(135deg, #0ea5e9, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
-    "source": "Openverse / Jamendo",
-    "license": "CC BY-NC-ND 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
-    "attribution": "\"Lofi Instrumental Pop\" by Kreativ is licensed under CC BY-NC-ND 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/3.0/."
-  },
-  {
-    "id": 31,
-    "title": "Lofi hip hop chilled beats",
-    "artist": "PeryCreep",
-    "album": "Lofi Hip Hop Beat Chill Lofi Chill jazz lofi type beat",
-    "genre": "Chillhop",
-    "bpm": null,
-    "duration": 141,
-    "src": "./music/lofi-hip-hop-chilled-beats.mp3",
-    "accent": "linear-gradient(135deg, #8b5cf6, #ec4899)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
-    "source": "Openverse / Jamendo",
-    "license": "CC BY-NC-ND 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/3.0/",
-    "attribution": "\"Lofi hip hop chilled beats\" by PeryCreep is licensed under CC BY-NC-ND 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/3.0/."
-  },
-  {
-    "id": 32,
-    "title": "Equatorial Complex",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Ambient",
-    "bpm": null,
-    "duration": 240,
-    "src": "./music/equatorial-complex.mp3",
-    "accent": "linear-gradient(135deg, #06b6d4, #3b82f6)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Equatorial Complex\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 33,
-    "title": "Cloud Dancer",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Electronic",
-    "bpm": 214,
-    "duration": 220,
-    "src": "./music/cloud-dancer.mp3",
-    "accent": "linear-gradient(135deg, #10b981, #06b6d4)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Cloud Dancer\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 34,
-    "title": "Evening",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Acoustic",
-    "bpm": 101,
-    "duration": 186,
-    "src": "./music/evening.mp3",
-    "accent": "linear-gradient(135deg, #f97316, #ec4899)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Evening\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 35,
-    "title": "Newer Wave",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Synthpop",
-    "bpm": 110,
-    "duration": 175,
-    "src": "./music/newer-wave.mp3",
-    "accent": "linear-gradient(135deg, #6366f1, #a855f7)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Newer Wave\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 36,
-    "title": "Neon Laser Horizon",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Synthwave",
-    "bpm": 160,
-    "duration": 179,
-    "src": "./music/neon-laser-horizon.mp3",
-    "accent": "linear-gradient(135deg, #f43f5e, #fb923c)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Neon Laser Horizon\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 37,
-    "title": "On Hold for You",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Chillout",
-    "bpm": 115,
-    "duration": 218,
-    "src": "./music/on-hold-for-you.mp3",
-    "accent": "linear-gradient(135deg, #14b8a6, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"On Hold for You\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 38,
-    "title": "Night in Venice",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Lo-Fi",
-    "bpm": 114,
-    "duration": 218,
-    "src": "./music/night-in-venice.mp3",
-    "accent": "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Night in Venice\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 39,
-    "title": "Past Sadness",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Chillout",
-    "bpm": 72,
-    "duration": 213,
-    "src": "./music/past-sadness.mp3",
-    "accent": "linear-gradient(135deg, #d946ef, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Past Sadness\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 40,
-    "title": "Miami Nights",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Synthwave",
-    "bpm": 105,
-    "duration": 201,
-    "src": "./music/miami-nights.mp3",
-    "accent": "linear-gradient(135deg, #0ea5e9, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Miami Nights - Extended Theme\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 41,
-    "title": "Crinoline Dreams",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Dreamy",
-    "bpm": 120,
-    "duration": 246,
-    "src": "./music/crinoline-dreams.mp3",
-    "accent": "linear-gradient(135deg, #8b5cf6, #ec4899)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Crinoline Dreams\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 42,
-    "title": "Bittersweet",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Ambient",
-    "bpm": 73,
-    "duration": 202,
-    "src": "./music/bittersweet.mp3",
-    "accent": "linear-gradient(135deg, #06b6d4, #3b82f6)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Bittersweet\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 43,
-    "title": "Chill Wave",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Electronic",
-    "bpm": 100,
-    "duration": 240,
-    "src": "./music/chill-wave.mp3",
-    "accent": "linear-gradient(135deg, #10b981, #06b6d4)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Chill Wave\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 44,
-    "title": "Airship Serenity",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Ambient",
-    "bpm": 74,
-    "duration": 240,
-    "src": "./music/airship-serenity.mp3",
-    "accent": "linear-gradient(135deg, #f97316, #ec4899)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(6,182,212,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(59,130,246,0.18), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Airship Serenity\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 45,
-    "title": "Dreamer",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Lo-Fi",
-    "bpm": 100,
-    "duration": 204,
-    "src": "./music/dreamer.mp3",
-    "accent": "linear-gradient(135deg, #6366f1, #a855f7)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(16,185,129,0.20), transparent 45%), radial-gradient(circle at 85% 95%, rgba(6,182,212,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Dreamer\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 46,
-    "title": "Chillin Hard",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Chillout",
-    "bpm": 80,
-    "duration": 234,
-    "src": "./music/chillin-hard.mp3",
-    "accent": "linear-gradient(135deg, #f43f5e, #fb923c)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(249,115,22,0.19), transparent 45%), radial-gradient(circle at 85% 95%, rgba(244,63,94,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Chillin Hard\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 47,
-    "title": "Eternity",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Indie Chill",
-    "bpm": 100,
-    "duration": 198,
-    "src": "./music/eternity.mp3",
-    "accent": "linear-gradient(135deg, #14b8a6, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(14,165,233,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Eternity\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 48,
-    "title": "Angel Share",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Indie Pop",
-    "bpm": 85,
-    "duration": 201,
-    "src": "./music/angel-share.mp3",
-    "accent": "linear-gradient(135deg, #3b82f6, #1d4ed8)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(14,165,233,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(99,102,241,0.18), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Angel Share\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-    "id": 49,
-    "title": "Digital Lemonade",
-    "artist": "Kevin MacLeod",
-    "album": "Incompetech CC Collection",
-    "genre": "Electronic",
-    "bpm": 120,
-    "duration": 180,
-    "src": "./music/digital-lemonade.mp3",
-    "accent": "linear-gradient(135deg, #d946ef, #6366f1)",
-    "mood": "radial-gradient(circle at 20% 0%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 85% 95%, rgba(236,72,153,0.16), transparent 45%), #070b14",
-    "source": "Incompetech",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "\"Digital Lemonade\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"
+    "license": "Built-in Library"
   }
 ];
