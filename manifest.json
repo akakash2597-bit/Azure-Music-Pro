@@ -1,0 +1,10 @@
+{
+  "name": "Azure Music Pro",
+  "short_name": "Azure Music",
+  "description": "Spotify-style personal audio studio with 50 songs, synced karaoke lyrics, EQ, focus tools, and true Offline Mode.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070a12",
+  "theme_color": "#070a12"
+}

@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Azure Music Pro — Adaptive Spotify-style web music studio for mobile and desktop with 50 playable tracks, live synced karaoke lyrics, Web Audio visualizer, 5-band equalizer, ambient focus mixer, and shareable lyric quote cards.">
   <title>Azure Music Pro — Personal Audio Space</title>
+  <link rel="manifest" href="./manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -56,6 +57,11 @@
           <span class="material-icons-round">history</span>
           <span>Recently Played</span>
           <span class="nav-count" id="count-recent">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="offline" id="nav-offline">
+          <span class="material-icons-round">offline_pin</span>
+          <span>Offline Vault</span>
+          <span class="nav-count" id="count-offline">0</span>
         </button>
         <button type="button" class="nav-btn" data-view="stats">
           <span class="material-icons-round">insights</span>
@@ -126,6 +132,10 @@
             <span class="material-icons-round" id="device-indicator-icon" style="font-size: 0.9rem;">laptop</span>
             <span id="device-indicator-label">Desktop</span>
           </span>
+          <button type="button" class="pill-btn offline-shortcut-btn" id="offline-toggle-btn" aria-pressed="false" title="Toggle Offline Mode (O)">
+            <span class="material-icons-round" id="offline-toggle-icon" style="font-size: 1.05rem;">cloud_off</span>
+            <span id="offline-toggle-label">Offline</span>
+          </button>
           <button type="button" class="pill-btn" id="open-zen-btn" title="Now Playing / Zen Mode (F)">
             <span class="material-icons-round" style="font-size: 1.05rem;">open_in_full</span>
             <span>Now Playing</span>
@@ -235,6 +245,10 @@
               <span class="material-icons-round">play_arrow</span>
               <span>Play All</span>
             </button>
+            <button type="button" class="pill-btn" id="collection-download-btn">
+              <span class="material-icons-round">download_for_offline</span>
+              <span>Save Offline</span>
+            </button>
             <button type="button" class="pill-btn" id="collection-rename-btn" hidden>
               <span class="material-icons-round">edit</span>
               <span>Rename</span>
@@ -279,7 +293,131 @@
         <div id="top-tracks-container" class="songs-list"></div>
       </section>
 
-      <!-- View 4: About & Credits -->
+      <!-- View 4: Dedicated Clean Offline Mode (Vault UI) -->
+      <section id="view-offline" hidden>
+        <div class="offline-vault">
+          <!-- Calm Offline Hero -->
+          <div class="offline-hero">
+            <div class="offline-hero-left">
+              <div class="offline-hero-icon" aria-hidden="true">
+                <span class="material-icons-round" style="font-size: 2rem;">cloud_done</span>
+              </div>
+              <div style="min-width: 0;">
+                <span class="offline-status-badge" id="offline-reason-badge">
+                  <span class="material-icons-round" style="font-size: 0.85rem;">wifi_off</span>
+                  <span id="offline-reason-text">Offline Mode</span>
+                </span>
+                <h2 class="offline-title">Offline Vault</h2>
+                <p class="offline-subtitle" id="offline-subtitle">
+                  Listen seamlessly without internet using songs saved to your device storage.
+                </p>
+              </div>
+            </div>
+            <div class="offline-hero-actions">
+              <button type="button" class="pill-btn pill-btn-primary" id="offline-play-all-btn">
+                <span class="material-icons-round" style="font-size: 1.1rem;">play_arrow</span>
+                <span>Play Saved</span>
+              </button>
+              <button type="button" class="pill-btn" id="offline-exit-btn">
+                <span class="material-icons-round" style="font-size: 1.05rem;">wifi</span>
+                <span>Exit Offline</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clean 3-Card Summary Row -->
+          <div class="offline-summary-grid">
+            <div class="offline-stat-card">
+              <p class="offline-stat-label">Saved Songs</p>
+              <p class="offline-stat-value" id="offline-stat-count">0</p>
+            </div>
+            <div class="offline-stat-card">
+              <p class="offline-stat-label">Storage Used</p>
+              <p class="offline-stat-value" id="offline-stat-size">0 MB</p>
+            </div>
+            <div class="offline-stat-card">
+              <p class="offline-stat-label">Network</p>
+              <p class="offline-stat-value" id="offline-stat-net" style="font-size: 1.05rem;">Online</p>
+            </div>
+          </div>
+
+          <!-- Clean Segmented Switcher -->
+          <div class="offline-tabs" role="tablist" aria-label="Offline Vault sections">
+            <button type="button" class="offline-tab-btn" role="tab" id="off-tab-songs" data-off-tab="songs" aria-selected="true">
+              <span class="material-icons-round" style="font-size: 1.05rem;">library_music</span>
+              <span>Downloaded (<span id="off-tab-count">0</span>)</span>
+            </button>
+            <button type="button" class="offline-tab-btn" role="tab" id="off-tab-settings" data-off-tab="settings" aria-selected="false">
+              <span class="material-icons-round" style="font-size: 1.05rem;">palette</span>
+              <span>Themes &amp; Settings</span>
+            </button>
+          </div>
+
+          <!-- Sub-panel 1: Downloaded Tracks -->
+          <div id="off-panel-songs" role="tabpanel" aria-labelledby="off-tab-songs">
+            <div id="offline-songs-list" class="offline-list"></div>
+          </div>
+
+          <!-- Sub-panel 2: Themes & Storage Settings (Clearly Working!) -->
+          <div id="off-panel-settings" role="tabpanel" aria-labelledby="off-tab-settings" hidden>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div class="offline-settings-card">
+                <h3>Appearance Theme</h3>
+                <p class="offline-settings-desc">Changes accents, glow, buttons, and background immediately in both Offline Mode and Online Mode.</p>
+                <div class="offline-theme-grid" role="group" aria-label="Choose Offline Mode theme">
+                  <button type="button" class="offline-theme-card" data-theme-pick="azure" aria-pressed="true">
+                    <span class="offline-theme-dot" style="background: linear-gradient(135deg, #38bdf8, #818cf8);"></span>
+                    <span>Azure</span>
+                  </button>
+                  <button type="button" class="offline-theme-card" data-theme-pick="aurora" aria-pressed="false">
+                    <span class="offline-theme-dot" style="background: linear-gradient(135deg, #34d399, #22d3ee);"></span>
+                    <span>Aurora</span>
+                  </button>
+                  <button type="button" class="offline-theme-card" data-theme-pick="sunset" aria-pressed="false">
+                    <span class="offline-theme-dot" style="background: linear-gradient(135deg, #fb923c, #f43f5e);"></span>
+                    <span>Sunset</span>
+                  </button>
+                  <button type="button" class="offline-theme-card" data-theme-pick="amethyst" aria-pressed="false">
+                    <span class="offline-theme-dot" style="background: linear-gradient(135deg, #c084fc, #ec4899);"></span>
+                    <span>Amethyst</span>
+                  </button>
+                  <button type="button" class="offline-theme-card" data-theme-pick="rose" aria-pressed="false">
+                    <span class="offline-theme-dot" style="background: linear-gradient(135deg, #fb7185, #fbbf24);"></span>
+                    <span>Rose</span>
+                  </button>
+                  <button type="button" class="offline-theme-card" data-theme-pick="midnight" aria-pressed="false">
+                    <span class="offline-theme-dot" style="background: linear-gradient(135deg, #93c5fd, #a5b4fc);"></span>
+                    <span>Midnight</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="offline-settings-card">
+                <h3>Offline Behavior &amp; Storage</h3>
+                <div class="offline-setting-row" style="border-top: 0; padding-top: 0;">
+                  <div>
+                    <p style="margin: 0; font-size: 0.88rem; font-weight: 600;">Auto-switch on no / very poor internet</p>
+                    <p style="margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--text-secondary);">Only activates when offline or on 2G / slow-2G connections — never on normal Wi-Fi or 4G/5G.</p>
+                  </div>
+                  <input type="checkbox" id="offline-auto-switch" class="offline-switch" checked aria-label="Auto-switch to Offline Mode when offline or network is very poor">
+                </div>
+                <div class="offline-setting-row">
+                  <div>
+                    <p style="margin: 0; font-size: 0.88rem; font-weight: 600;">Manage device downloads</p>
+                    <p style="margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--text-secondary);">Downloads require internet access and are stored in app/browser storage via IndexedDB.</p>
+                  </div>
+                  <button type="button" class="pill-btn" id="offline-clear-all-btn" style="color: var(--danger); border-color: rgba(251, 113, 133, 0.35);">
+                    <span class="material-icons-round" style="font-size: 1rem;">delete_sweep</span>
+                    <span>Clear All</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 5: About & Credits -->
       <section id="view-about" hidden>
         <div style="max-width: 780px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.35rem;">
           <div style="display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.95rem;">
@@ -532,8 +670,12 @@
       <span>Search</span>
     </button>
     <button type="button" class="mbn-btn" data-mbn="library">
-      <span class="material-icons-round">library_music</span>
-      <span>Library</span>
+      <span class="material-icons-round">favorite</span>
+      <span>Liked</span>
+    </button>
+    <button type="button" class="mbn-btn" data-mbn="offline">
+      <span class="material-icons-round">offline_pin</span>
+      <span>Offline</span>
     </button>
     <button type="button" class="mbn-btn" data-mbn="studio">
       <span class="material-icons-round">tune</span>
@@ -652,6 +794,7 @@
           <tr><td><span class="kbd-key">H</span></td><td>Favorite current track</td></tr>
           <tr><td><span class="kbd-key">L</span> / <span class="kbd-key">Q</span></td><td>Toggle Lyrics / Queue</td></tr>
           <tr><td><span class="kbd-key">F</span></td><td>Now Playing / Zen Mode</td></tr>
+          <tr><td><span class="kbd-key">O</span></td><td>Toggle Offline Mode</td></tr>
           <tr><td><span class="kbd-key">/</span></td><td>Focus search</td></tr>
           <tr><td><span class="kbd-key">?</span></td><td>Shortcuts help</td></tr>
         </tbody>
@@ -712,6 +855,7 @@
           </div>
 
           <div class="zen-tool-strip">
+            <button type="button" class="ctrl-btn" id="zen-dl-btn" title="Save Offline" aria-label="Download song for offline playback"><span class="material-icons-round" id="zen-dl-icon">download_for_offline</span></button>
             <button type="button" class="ctrl-btn" id="zen-open-queue" title="Queue" aria-label="Open Queue"><span class="material-icons-round">queue_music</span></button>
             <button type="button" class="ctrl-btn" id="zen-open-eq" title="Equalizer" aria-label="Open Equalizer"><span class="material-icons-round">equalizer</span></button>
             <button type="button" class="ctrl-btn" id="zen-open-focus" title="Ambient Sounds" aria-label="Open Focus & Ambient"><span class="material-icons-round">spa</span></button>
